@@ -2,9 +2,9 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "TPE - Simulateur d'Energies"
-; The CI passes /DMyAppVersion=<tag version>; local builds fall back to 1.5
+; The CI passes /DMyAppVersion=<tag version>; local builds fall back to 1.5.2
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5"
+  #define MyAppVersion "1.5.2"
 #endif
 #define MyAppPublisher "FromTheRags"
 #define MyAppURL "https://github.com/FromTheRags/TPE"
