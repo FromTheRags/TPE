@@ -9,19 +9,37 @@
 #define MyAppPublisher "FromTheRags"
 #define MyAppURL "https://github.com/FromTheRags/TPE"
 #define MyAppExeName "tpe.exe"
+#define SourceDir "..\dist\tpe-windows"
+; Qt version bundled with the program, read from the deployed Qt6Core.dll.
+#define QtCore SourceDir + "\Qt6Core.dll"
+#if FileExists(QtCore)
+  #define QtMajor 0
+  #define QtMinor 0
+  #define QtPatch 0
+  #define QtBuild 0
+  #expr GetVersionComponents(QtCore, QtMajor, QtMinor, QtPatch, QtBuild)
+  #define QtVersion Str(QtMajor) + "." + Str(QtMinor) + "." + Str(QtPatch)
+#else
+  #error Qt6Core.dll not found in the package folder: build and deploy the program first.
+#endif
+; Name of the Start menu and desktop shortcuts: program version and Qt version.
+#define ShortcutName MyAppName + " " + MyAppVersion + " (Qt " + QtVersion + ")"
 
 [Setup]
 AppId={{2860C2C5-C494-4C92-B9EB-25775443491B}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+AppVerName={#ShortcutName}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\TPE
+; Install for the current user only, without asking for administrator rights:
+; {autopf} is then %LOCALAPPDATA%\Programs.
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog
+DefaultDirName={autopf}\TPE
 DefaultGroupName=TPE Simulateur
+UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\dist
 OutputBaseFilename=tpe-setup-v{#MyAppVersion}
 SetupIconFile=..\assets\icone.ico
@@ -37,24 +55,20 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\dist\tpe-windows\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\dist\tpe-windows\images\*"; DestDir: "{app}\images"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\dist\tpe-windows\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\dist\tpe-windows\examples\*"; DestDir: "{app}\examples"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\platforms\*"; DestDir: "{app}\platforms"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\iconengines\*"; DestDir: "{app}\iconengines"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\imageformats\*"; DestDir: "{app}\imageformats"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\styles\*"; DestDir: "{app}\styles"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\generic\*"; DestDir: "{app}\generic"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\tls\*"; DestDir: "{app}\tls"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\*.dll"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
-Source: "..\dist\tpe-windows\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\dist\tpe-windows\README.md"; DestDir: "{app}"; Flags: ignoreversion
+; The whole portable folder: program, images, examples, Qt libraries and every
+; plugin folder windeployqt created.
+Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[InstallDelete]
+; Shortcuts of a previous version: the old unversioned names and versioned
+; names carrying another version number.
+Type: files; Name: "{group}\{#MyAppName}*.lnk"
+Type: files; Name: "{autodesktop}\{#MyAppName}*.lnk"
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{group}\{#ShortcutName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autodesktop}\{#ShortcutName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent

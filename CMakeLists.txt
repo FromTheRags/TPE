@@ -48,18 +48,18 @@ find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets)
 if(NOT QT_FOUND)
     message(FATAL_ERROR
         "\n================================================================================\n"
-        " [ERREUR] Qt (Qt5 ou Qt6 avec le module Widgets) n'a pas Ã©tÃ© trouvÃ© !\n\n"
-        " Pour rÃ©soudre cette erreur dans CLion :\n\n"
-        " 1. Si Qt est dÃ©jÃ  installÃ© sur votre machine (ex: C:/Qt/6.x/mingw_64 ou C:/msys64/mingw64) :\n"
+        " [ERREUR] Qt (Qt5 ou Qt6 avec le module Widgets) n'a pas été trouvé !\n\n"
+        " Pour résoudre cette erreur dans CLion :\n\n"
+        " 1. Si Qt est déjà installé sur votre machine (ex: C:/Qt/6.x/mingw_64 ou C:/msys64/mingw64) :\n"
         "    Dans CLion -> File -> Settings -> Build, Execution, Deployment -> CMake\n"
         "    Dans 'CMake options', ajoutez :\n"
         "       -DCMAKE_PREFIX_PATH=C:/chemin/vers/votre/Qt\n"
         "    (Exemple : -DCMAKE_PREFIX_PATH=C:/Qt/6.7.0/mingw_64 ou C:/msys64/mingw64)\n\n"
-        " 2. Si Qt n'est pas encore installÃ© pour MinGW :\n"
-        "    - Via MSYS2 (recommandÃ© si vous utilisez MinGW) :\n"
-        "      pacman -S mingw-w64-x86_64-qt5-base\n"
+        " 2. Si Qt n'est pas encore installé pour MinGW :\n"
+        "    - Via MSYS2 (recommandé si vous utilisez MinGW) :\n"
+        "      pacman -S mingw-w64-x86_64-qt6-base mingw-w64-x86_64-qt6-svg\n"
         "    - Ou via l'installateur officiel Qt (https://www.qt.io/download-qt-installer)\n"
-        "      en cochant les composants MinGW correspondant Ã  votre version.\n"
+        "      en cochant les composants MinGW correspondant à votre version.\n"
         "================================================================================\n"
     )
 endif()

@@ -25,6 +25,10 @@
 #include <QVBoxLayout>
 #include <QScreen>
 #include <QFontMetrics>
+#include <QStyle>
+#include <QStyleOptionSpinBox>
+#include <QStyleOptionFrame>
+#include <QLineEdit>
 #include <QTimer>
 #include <cmath>
 
@@ -433,14 +437,51 @@ void MainWindow::setUiScale(double s)
 
 void MainWindow::updateSpinBoxWidths()
 {
-    // The Windows 11 style draws the up/down arrows side by side and its size
-    // hint leaves too little room for the digits (6000 was shown as "600").
-    // Size every box for 7 digits plus the arrows, from the current font.
+    // The Windows 11 style draws the up/down arrows side by side and pads the
+    // text, so its size hint leaves too little room for the digits (6000 was
+    // shown as "600", 100000 as "10000"). Widen every box until the text area,
+    // laid out by the style exactly as QLineEdit paints it, holds the longest
+    // value of the box's range plus the caret.
     for (QDoubleSpinBox *b : m_panel->findChildren<QDoubleSpinBox *>()) {
+        QLineEdit *edit = b->findChild<QLineEdit *>();
+        if (!edit) {
+            continue;
+        }
+        QStyle *style = b->style();
         const QFontMetrics fm(b->font());
-        const int text = fm.horizontalAdvance(QStringLiteral("0000000"));
-        const int buttons = qRound(fm.height() * 2.8);
-        b->setMinimumWidth(qMax(b->sizeHint().width(), text + buttons + 12));
+        const int needed = qMax(fm.horizontalAdvance(b->textFromValue(b->maximum())),
+                                fm.horizontalAdvance(b->textFromValue(b->minimum())))
+                         + 2; // caret
+
+        QStyleOptionSpinBox spinOpt;
+        spinOpt.initFrom(b);
+        spinOpt.subControls = QStyle::SC_SpinBoxFrame | QStyle::SC_SpinBoxEditField
+                            | QStyle::SC_SpinBoxUp | QStyle::SC_SpinBoxDown;
+        spinOpt.buttonSymbols = b->buttonSymbols();
+        spinOpt.frame = b->hasFrame();
+
+        QStyleOptionFrame editOpt;
+        editOpt.initFrom(edit);
+        editOpt.lineWidth = edit->hasFrame() ? style->pixelMetric(QStyle::PM_DefaultFrameWidth, &editOpt, edit) : 0;
+        editOpt.midLineWidth = 0;
+        editOpt.state |= QStyle::State_Sunken;
+        const QMargins textMargins = edit->textMargins();
+
+        int width = b->sizeHint().width();
+        for (int i = 0; i < 16; ++i) {
+            spinOpt.rect = QRect(0, 0, width, b->sizeHint().height());
+            editOpt.rect = QRect(QPoint(0, 0), style->subControlRect(QStyle::CC_SpinBox, &spinOpt,
+                                                                    QStyle::SC_SpinBoxEditField, b).size());
+            // QLineEdit text area: contents rect, minus the text margins and
+            // its fixed 2 px horizontal margin on each side.
+            const int available = style->subElementRect(QStyle::SE_LineEditContents, &editOpt, edit).width()
+                                - textMargins.left() - textMargins.right() - 4;
+            if (available >= needed) {
+                break;
+            }
+            width += needed - available;
+        }
+        b->setMinimumWidth(width);
     }
 }
 
