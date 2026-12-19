@@ -82,7 +82,14 @@ if(WIN32)
 endif()
 
 add_executable(tpe ${SOURCES})
-target_compile_definitions(tpe PRIVATE TPE_VERSION="${PROJECT_VERSION}")
+# Version shown in the "?" window: the project version above or, for a release
+# built by GitHub Actions from a tag (v1.5.1), the version of that tag.
+set(TPE_VERSION "${PROJECT_VERSION}")
+if("$ENV{GITHUB_REF_TYPE}" STREQUAL "tag" AND "$ENV{GITHUB_REF_NAME}" MATCHES "^v(.+)$")
+    set(TPE_VERSION "${CMAKE_MATCH_1}")
+endif()
+message(STATUS "TPE version: ${TPE_VERSION}")
+target_compile_definitions(tpe PRIVATE TPE_VERSION="${TPE_VERSION}")
 
 # Target properties
 if(WIN32)
